@@ -1,0 +1,5 @@
+2026-07-01 15:02:28.431 [info] Started local extension host with pid 81419.
+2026-07-01 15:02:53.957 [info] [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+2026-07-01 15:02:53.958 [info] [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+2026-07-01 15:02:54.199 [info] Settings Sync: Account status changed from uninitialized to unavailable
+2026-07-01 15:02:54.472 [info] [perf] Render performance baseline is 16ms

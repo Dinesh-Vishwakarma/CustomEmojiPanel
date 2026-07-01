@@ -1,0 +1,12 @@
+2026-07-01 15:02:27.336 [info] StorageMainService: creating application shared storage
+2026-07-01 15:02:27.392 [info] [shared storage] Creating shared storage database at '/home/cyberyogesh/.vscode-shared/sharedStorage/state.vscdb' (wasCreated: false)
+2026-07-01 15:02:27.393 [info] [shared storage] Initializing fallback application storage (path: /home/cyberyogesh/Documents/project Emjoi/poc/vscode-test-profile/User/globalStorage/state.vscdb)
+2026-07-01 15:02:27.399 [info] [shared storage] Fallback application storage initialized with 3 items
+2026-07-01 15:02:27.401 [info] update#setState idle
+2026-07-01 15:02:53.964 [error] #1: https://update.code.visualstudio.com/api/update/linux-x64/stable/7e7950df89d055b5a378379db9ee14290772148a?u=none - error undefined net::ERR_SOCKET_NOT_CONNECTED
+2026-07-01 15:02:53.965 [error] update#isLatestVersion(): failed to check for updates
+2026-07-01 15:02:53.965 [error] Error: net::ERR_SOCKET_NOT_CONNECTED
+    at SimpleURLLoaderWrapper.<anonymous> (node:electron/js2c/browser_init:2:134281)
+    at SimpleURLLoaderWrapper.emit (node:events:509:28)
+2026-07-01 15:02:57.402 [info] update#setState checking for updates
+2026-07-01 15:02:57.566 [info] update#setState idle

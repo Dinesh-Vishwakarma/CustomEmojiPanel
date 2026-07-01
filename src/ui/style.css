@@ -1,0 +1,69 @@
+/* style.css: Custom premium stylesheet for the GTK4/Libadwaita Emoji Panel */
+
+.emoji-tile {
+    font-size: 26px;
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 8px;
+    margin: 2px;
+    transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.emoji-tile:hover {
+    background-color: alpha(@theme_selected_bg_color, 0.15);
+    transform: scale(1.12);
+}
+
+.emoji-tile:focus {
+    background-color: alpha(@theme_selected_bg_color, 0.25);
+    outline: 2px solid @theme_selected_bg_color;
+}
+
+.category-btn {
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 2px;
+    font-weight: bold;
+    transition: background-color 150ms ease;
+}
+
+.category-btn:hover {
+    background-color: alpha(@theme_fg_color, 0.08);
+}
+
+.category-btn.active {
+    background-color: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}
+
+/* Scrollbar tuning */
+scrollbar {
+    background-color: transparent;
+}
+
+scrollbar slider {
+    background-color: alpha(@theme_fg_color, 0.2);
+    border-radius: 4px;
+    min-width: 6px;
+    min-height: 6px;
+    transition: background-color 150ms ease;
+}
+
+scrollbar slider:hover {
+    background-color: alpha(@theme_fg_color, 0.4);
+}
+
+/* Main search entry */
+.search-bar {
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 8px;
+}
+
+/* Glassmorphic backdrop hints if composited with transparent alpha */
+.glass-panel {
+    border-radius: 16px;
+    background-color: alpha(@theme_bg_color, 0.85);
+    box-shadow: 0 8px 32px 0 alpha(#000000, 0.3);
+}
