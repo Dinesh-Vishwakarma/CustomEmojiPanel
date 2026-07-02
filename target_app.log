@@ -1,0 +1,7 @@
+[Target] TextView has-focus: True
+[Target] Window 'Target Text Editor' is-active: True
+[Target] TextView has-focus: False
+[Target] Window 'Target Text Editor' is-active: False
+[Target] TextView has-focus: True
+[Target] Window 'Target Text Editor' is-active: True
+[Target] Buffer changed to: '🚀'

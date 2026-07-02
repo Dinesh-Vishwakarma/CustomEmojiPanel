@@ -67,3 +67,11 @@ scrollbar slider:hover {
     background-color: alpha(@theme_bg_color, 0.85);
     box-shadow: 0 8px 32px 0 alpha(#000000, 0.3);
 }
+
+.recent-label {
+    font-size: 11px;
+    font-weight: bold;
+    color: alpha(@theme_fg_color, 0.55);
+    text-transform: uppercase;
+    margin-left: 4px;
+}

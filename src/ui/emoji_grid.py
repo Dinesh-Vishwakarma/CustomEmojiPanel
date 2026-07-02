@@ -48,21 +48,12 @@ class EmojiGrid(Gtk.Box):
         button.add_css_class("emoji-tile")
         button.set_has_frame(False)
 
-        # Use weakref to break cyclic reference loop: list_item -> button -> closure -> list_item
-        weak_list_item = weakref.ref(list_item)
-        weak_button = weakref.ref(button)
-
         # Connect standard left-click button trigger
         def on_left_click(btn):
-            li = weak_list_item()
-            if not li:
-                return
-            emoji_obj = li.get_item()
-            if not emoji_obj:
-                return
-            
-            # If the emoji has skin tones, right-click offers choices, but left-click inserts the base directly.
-            self.on_emoji_clicked(emoji_obj.props.char)
+            emoji_char = getattr(btn, "_emoji_char", None)
+            if emoji_char:
+                print(f"[UI] Grid click: {emoji_char}")
+                self.on_emoji_clicked(emoji_char)
 
         button.connect("clicked", on_left_click)
 
@@ -71,11 +62,8 @@ class EmojiGrid(Gtk.Box):
         gesture.set_button(3)  # Right button
 
         def on_right_click_released(gesture, n_press, x, y):
-            li = weak_list_item()
-            btn = weak_button()
-            if not li or not btn:
-                return
-            emoji_obj = li.get_item()
+            btn = gesture.get_widget()
+            emoji_obj = getattr(btn, "_emoji_obj", None)
             if emoji_obj and emoji_obj.props.skin_tones:
                 self._show_skin_tone_popover(btn, emoji_obj)
 
@@ -94,6 +82,9 @@ class EmojiGrid(Gtk.Box):
             button.set_label(emoji_obj.props.char)
             # Custom tooltip matching CLDR TTS name
             button.set_tooltip_text(emoji_obj.props.name.capitalize())
+            # Store properties directly on the button to bypass Gtk.ListItem wrapper GC issues
+            button._emoji_char = emoji_obj.props.char
+            button._emoji_obj = emoji_obj
 
     def _show_skin_tone_popover(self, parent_widget, emoji_obj):
         """

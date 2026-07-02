@@ -38,14 +38,29 @@ class Onboarding:
             parent_settings = Gio.Settings.new(cls.SCHEMA_PARENT)
             bindings = parent_settings.get_value("custom-keybindings").unpack()
             
+            custom_configured = False
             for path in bindings:
                 child = Gio.Settings.new_with_path(cls.SCHEMA_CHILD, path)
                 binding = child.get_string("binding")
                 command = child.get_string("command")
                 # Shortcut is configured only if it is Super + . AND launches this app
                 if binding == "<Super>period" and "src/main.py" in command:
-                    return True
-            return False
+                    custom_configured = True
+                    break
+            
+            if not custom_configured:
+                return False
+
+            # Also check for conflicting IBus shortcut
+            source = Gio.SettingsSchemaSource.get_default()
+            if source.lookup("org.freedesktop.ibus.panel.emoji", True) is not None:
+                ibus_settings = Gio.Settings.new("org.freedesktop.ibus.panel.emoji")
+                hotkeys = ibus_settings.get_value("hotkey").unpack()
+                if "<Super>period" in hotkeys:
+                    print("[Onboarding] Custom shortcut configured, but conflicting IBus hotkey is active.")
+                    return False
+
+            return True
         except Exception as e:
             print(f"[Onboarding] Error checking shortcut configuration: {e}")
             return False
@@ -103,6 +118,21 @@ class Onboarding:
                 # Add path to parent settings list
                 bindings.append(new_path)
                 parent_settings.set_value("custom-keybindings", GLib.Variant("as", bindings))
+
+            # De-conflict with IBus emoji shortcut if active
+            source = Gio.SettingsSchemaSource.get_default()
+            if source.lookup("org.freedesktop.ibus.panel.emoji", True) is not None:
+                try:
+                    ibus_settings = Gio.Settings.new("org.freedesktop.ibus.panel.emoji")
+                    hotkeys = ibus_settings.get_value("hotkey").unpack()
+                    if "<Super>period" in hotkeys:
+                        new_hotkeys = [hk for hk in hotkeys if hk != "<Super>period"]
+                        ibus_settings.set_value("hotkey", GLib.Variant("as", new_hotkeys))
+                        print(f"[Onboarding] Removed conflicting <Super>period shortcut from IBus: {new_hotkeys}")
+                        # Restart IBus to apply the change
+                        GLib.spawn_command_line_async("ibus restart")
+                except Exception as ex:
+                    print(f"[Onboarding] Error clearing conflicting IBus hotkey: {ex}")
 
             Gio.Settings.sync()
             print(f"[Onboarding] Shortcut successfully bound: Super + . -> '{launcher_command}'")
