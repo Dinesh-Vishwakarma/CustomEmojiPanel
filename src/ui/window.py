@@ -112,6 +112,19 @@ class EmojiPanelWindow(Adw.ApplicationWindow):
         self.search_entry.set_text("")
         self.category_tabs.clear_selection()
         self._refresh_emoji_list()
+        GLib.idle_add(self.focus_default_emoji)
+
+    def focus_default_emoji(self):
+        if self.recent_box.get_visible():
+            first_btn = self.recent_flow.get_first_child()
+            if first_btn:
+                print("[UI] Focusing first recently used emoji.")
+                first_btn.grab_focus()
+                return GLib.SOURCE_REMOVE
+        
+        print("[UI] Focusing main emoji grid.")
+        self.emoji_grid.grid_view.grab_focus()
+        return GLib.SOURCE_REMOVE
 
     def _on_category_changed(self, category_name):
         self._refresh_emoji_list()
@@ -119,31 +132,43 @@ class EmojiPanelWindow(Adw.ApplicationWindow):
     def _on_emoji_clicked(self, char):
         """
         Left-click/variant-click insert callback.
-        Copies the emoji character to the clipboard, adds to recent, and hides the panel.
+        Triggers D-Bus text commit on target focused application, adds to recent, and hides the panel.
         """
         print(f"[UI] Selecting emoji: {char}")
+        self._is_inserting = True
         
-        # 1. Copy to clipboard
-        display = Gdk.Display.get_default()
-        if display:
-            clipboard = display.get_clipboard()
-            clipboard.set(GObject.Value(str, char))
-            print(f"[UI] Copied emoji to clipboard: {char}")
-        
-        # 2. Add to recently used
+        # 1. Add to recently used
         self._add_to_recent(char)
         
-        # 3. Hide the panel
-        self.hide()
+        # 2. Commit text via D-Bus
+        success = self.dbus_client.commit_text(char)
+        if success:
+            print("[UI] Commit successful, hiding panel.")
+            self.hide()
+        else:
+            print("[UI] Commit failed, resetting insertion flag.")
+        
+        self._is_inserting = False
 
     def _on_active_changed(self, window, pspec):
         """
-        Monitors active status of window. Auto-closes if focus is lost.
+        Monitors active status of window. Auto-closes if focus is lost and no insertion is active.
         """
         is_active = self.is_active()
         if not is_active:
-            print("[UI] Focus lost. Hiding emoji panel.")
-            self.hide()
+            if self._is_inserting:
+                # Stay open. The focus loss was triggered by window activation for text insertion
+                print("[UI] Focus loss due to emoji commit. Staying open.")
+                # Reset insertion flag after a short delay to allow focus transition to settle
+                GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, self._reset_insertion_flag)
+            else:
+                # Genuine click outside window or focus switch -> Hide
+                print("[UI] Focus lost. Hiding emoji panel.")
+                self.hide()
+
+    def _reset_insertion_flag(self):
+        self._is_inserting = False
+        return GLib.SOURCE_REMOVE
 
     def _on_key_pressed(self, controller, keyval, keycode, state):
         """

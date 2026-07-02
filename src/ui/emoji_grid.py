@@ -18,6 +18,7 @@ class EmojiGrid(Gtk.Box):
         # 1. Setup list store and selection model
         self.list_store = Gio.ListStore(item_type=GObject.Object)
         self.selection_model = Gtk.SingleSelection(model=self.list_store)
+        self.selection_model.set_autoselect(False)
         
         # 2. Setup ScrolledWindow container
         scrolled = Gtk.ScrolledWindow()
