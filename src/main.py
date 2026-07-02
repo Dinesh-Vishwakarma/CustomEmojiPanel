@@ -21,9 +21,13 @@ class EmojiPanelApplication(Adw.Application):
                          flags=Gio.ApplicationFlags.FLAGS_NONE)
         self.db = None
         self.dbus_client = None
+        self.main_window = None
 
     def do_startup(self):
         Adw.Application.do_startup(self)
+        
+        # Keep application resident/alive indefinitely
+        self.hold()
         
         # Initialize resources and databases
         self.db = EmojiLoader()
@@ -43,19 +47,18 @@ class EmojiPanelApplication(Adw.Application):
             print(f"[Main] WARNING: CSS file not found at {css_path}")
 
     def do_activate(self):
-        # Create the main window. This registers the window with the Gtk.Application
-        # and prevents the GMainLoop from exiting immediately due to an empty window list.
-        win = EmojiPanelWindow(self, self.db, self.dbus_client)
+        if not self.main_window:
+            self.main_window = EmojiPanelWindow(self, self.db, self.dbus_client)
 
-        # Determine if we need to show the custom shortcut onboarding dialog
         if not Onboarding.is_shortcut_configured():
             print("[Main] Custom shortcut not configured. Launching onboarding...")
-            win.present()
-            # Show onboarding dialog. If allowed, do nothing (keep window open); if cancelled, exit cleanly.
-            Onboarding.show_dialog(win, on_allow=None, on_cancel=win.close)
+            self.main_window.reset_ui_state()
+            self.main_window.present()
+            Onboarding.show_dialog(self.main_window, on_allow=None, on_cancel=self.main_window.hide)
         else:
             print("[Main] Presenting Emoji Panel main window.")
-            win.present()
+            self.main_window.reset_ui_state()
+            self.main_window.present()
 
 if __name__ == "__main__":
     app = EmojiPanelApplication()

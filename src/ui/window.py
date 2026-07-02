@@ -79,6 +79,14 @@ class EmojiPanelWindow(Adw.ApplicationWindow):
     def _on_search_changed(self, entry):
         self._refresh_emoji_list()
 
+    def reset_ui_state(self):
+        """
+        Resets search entry and category selection to initial state when presented again.
+        """
+        self.search_entry.set_text("")
+        self.category_tabs.clear_selection()
+        self._refresh_emoji_list()
+
     def _on_category_changed(self, category_name):
         self._refresh_emoji_list()
 
@@ -88,17 +96,18 @@ class EmojiPanelWindow(Adw.ApplicationWindow):
         Triggers D-Bus text commit on target focused application.
         """
         print(f"[UI] Inserting emoji: {char}")
-        # Close the window immediately to return focus to the target window
-        self.close()
+        # Mark insertion flag BEFORE calling D-Bus, so the resulting focus-out
+        # (caused by the target app regaining focus) is recognized as expected
+        # and doesn't trigger the "genuine focus loss" dismissal path.
+        self._is_inserting = True
 
-        # Call D-Bus CommitText
-        def _commit():
-            success = self.dbus_client.commit_text(char)
-            if not success:
-                print("[UI] Commit failed.")
-            return False
-
-        GLib.idle_add(_commit)
+        # Commit while the panel still owns focus / the extension's target
+        # tracking is stable. Hiding first (as before) raced with CommitText
+        # and made the extension insert into nothing.
+        success = self.dbus_client.commit_text(char)
+        if not success:
+            print("[UI] Commit failed, resetting insertion flag.")
+            self._is_inserting = False
 
     def _on_active_changed(self, window, pspec):
         """
@@ -112,9 +121,9 @@ class EmojiPanelWindow(Adw.ApplicationWindow):
                 # Reset insertion flag after a short delay to allow focus transition to settle
                 GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, self._reset_insertion_flag)
             else:
-                # Genuine click outside window or focus switch
-                print("[UI] Focus lost. Closing emoji panel.")
-                self.close()
+                # Genuine click outside window or focus switch -> Hide
+                print("[UI] Focus lost. Hiding emoji panel.")
+                self.hide()
 
     def _reset_insertion_flag(self):
         self._is_inserting = False
@@ -125,7 +134,7 @@ class EmojiPanelWindow(Adw.ApplicationWindow):
         Dismisses panel if Escape is pressed.
         """
         if keyval == Gdk.KEY_Escape:
-            print("[UI] Escape pressed. Closing emoji panel.")
-            self.close()
+            print("[UI] Escape pressed. Hiding emoji panel.")
+            self.hide()
             return True
         return False
